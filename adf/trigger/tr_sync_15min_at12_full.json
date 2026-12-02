@@ -2,7 +2,7 @@
 	"name": "tr_sync_15min_at12_full",
 	"properties": {
 		"annotations": [],
-		"runtimeState": "Stopped",
+		"runtimeState": "Started",
 		"pipelines": [
 			{
 				"pipelineReference": {
