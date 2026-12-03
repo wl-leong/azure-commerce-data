@@ -1176,15 +1176,18 @@
 							},
 							"type": "Guid"
 						},
-						"failedStep": {
-							"value": "clear_staging",
-							"type": "String"
-						},
 						"errorCode": {
 							"value": {
 								"value": "@if(contains(activity('clear_staging').error.message, 'Sql error number: '), concat(activity('clear_staging').error.errorCode, ':', first(split(last(split(activity('clear_staging').error.message, 'Sql error number: ')), '.'))), activity('clear_staging').error.errorCode)",
 								"type": "Expression"
 							},
+							"type": "String"
+						},
+						"errorMessage": {
+							"type": "String"
+						},
+						"failedStep": {
+							"value": "clear_staging",
 							"type": "String"
 						}
 					}
@@ -1268,7 +1271,10 @@
 							"type": "String"
 						},
 						"errorMessage": {
-							"value": "",
+							"value": {
+								"value": "@if(greater(length(activity('publish').error.message), 4000), substring(activity('publish').error.message, 0, 4000), activity('publish').error.message)",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"failedStep": {
