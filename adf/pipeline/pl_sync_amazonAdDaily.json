@@ -17,51 +17,46 @@
 					"storedProcedureName": "[dbo].[SSP_DataSyncRun_Start]",
 					"storedProcedureParameters": {
 						"adfRunId": {
-							"value": {
-								"value": "@pipeline().RunId",
-								"type": "Expression"
-							},
+							"value": "",
 							"type": "Guid"
 						},
-						"factoryName": {
-							"value": {
-								"value": "@pipeline().DataFactory",
-								"type": "Expression"
-							},
-							"type": "String"
-						},
-						"pipelineName": {
-							"value": {
-								"value": "@pipeline().Pipeline",
-								"type": "Expression"
-							},
-							"type": "String"
-						},
-						"environmentName": {
-							"value": {
-								"value": "@if(endswith(pipeline().DataFactory, '-prod'), 'prod', 'dev')",
-								"type": "Expression"
-							},
-							"type": "String"
-						},
 						"domain": {
-							"value": "Advertising",
+							"value": "",
 							"type": "String"
 						},
 						"entityName": {
-							"value": "amazonAdDaily",
+							"value": "",
 							"type": "String"
 						},
-						"sourceSystem": {
-							"value": "amazonAds",
+						"environmentName": {
+							"value": "",
 							"type": "String"
 						},
-						"targetObject": {
-							"value": "dbo.AmazonAdDaily",
+						"factoryName": {
+							"value": "",
 							"type": "String"
 						},
 						"loadType": {
-							"value": "Delta",
+							"value": "",
+							"type": "String"
+						},
+						"pipelineName": {
+							"value": "",
+							"type": "String"
+						},
+						"sourceFile": {
+							"value": {
+								"value": "@concat(pipeline().parameters.folderPath, '/', pipeline().parameters.fileName)",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"sourceSystem": {
+							"value": "",
+							"type": "String"
+						},
+						"targetObject": {
+							"value": "",
 							"type": "String"
 						}
 					}
@@ -1187,7 +1182,7 @@
 						},
 						"errorCode": {
 							"value": {
-								"value": "@activity('clear_staging').error.errorCode",
+								"value": "@if(contains(activity('clear_staging').error.message, 'Sql error number: '), concat(activity('clear_staging').error.errorCode, ':', first(split(last(split(activity('clear_staging').error.message, 'Sql error number: ')), '.'))), activity('clear_staging').error.errorCode)",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -1265,21 +1260,19 @@
 					"storedProcedureName": "[dbo].[SSP_DataSyncRun_Fail]",
 					"storedProcedureParameters": {
 						"adfRunId": {
-							"value": {
-								"value": "@pipeline().RunId",
-								"type": "Expression"
-							},
+							"value": "@pipeline().RunId",
 							"type": "Guid"
 						},
-						"failedStep": {
-							"value": "publish",
+						"errorCode": {
+							"value": "@if(contains(activity('publish').error.message, 'Sql error number: '), concat(activity('publish').error.errorCode, ':', first(split(last(split(activity('publish').error.message, 'Sql error number: ')), '.'))), activity('publish').error.errorCode)",
 							"type": "String"
 						},
-						"errorCode": {
-							"value": {
-								"value": "@activity('publish').error.errorCode",
-								"type": "Expression"
-							},
+						"errorMessage": {
+							"value": "",
+							"type": "String"
+						},
+						"failedStep": {
+							"value": "publish_to_staging",
 							"type": "String"
 						}
 					}
