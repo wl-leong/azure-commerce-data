@@ -17,31 +17,34 @@
 					"storedProcedureName": "[dbo].[SSP_DataSyncRun_Start]",
 					"storedProcedureParameters": {
 						"adfRunId": {
-							"value": "",
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
 							"type": "Guid"
 						},
 						"domain": {
-							"value": "",
+							"value": "Advertising",
 							"type": "String"
 						},
 						"entityName": {
-							"value": "",
+							"value": "amazonAdDaily",
 							"type": "String"
 						},
 						"environmentName": {
-							"value": "",
+							"value": "@if(endswith(pipeline().DataFactory, '-prod'), 'prod', 'dev')",
 							"type": "String"
 						},
 						"factoryName": {
-							"value": "",
+							"value": "@pipeline().DataFactory",
 							"type": "String"
 						},
 						"loadType": {
-							"value": "",
+							"value": "Delta",
 							"type": "String"
 						},
 						"pipelineName": {
-							"value": "",
+							"value": "@pipeline().Pipeline",
 							"type": "String"
 						},
 						"sourceFile": {
@@ -52,11 +55,11 @@
 							"type": "String"
 						},
 						"sourceSystem": {
-							"value": "",
+							"value": "amazonAds",
 							"type": "String"
 						},
 						"targetObject": {
-							"value": "",
+							"value": "dbo.AmazonAdDaily",
 							"type": "String"
 						}
 					}
@@ -1263,11 +1266,17 @@
 					"storedProcedureName": "[dbo].[SSP_DataSyncRun_Fail]",
 					"storedProcedureParameters": {
 						"adfRunId": {
-							"value": "@pipeline().RunId",
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
 							"type": "Guid"
 						},
 						"errorCode": {
-							"value": "@if(contains(activity('publish').error.message, 'Sql error number: '), concat(activity('publish').error.errorCode, ':', first(split(last(split(activity('publish').error.message, 'Sql error number: ')), '.'))), activity('publish').error.errorCode)",
+							"value": {
+								"value": "@if(contains(activity('publish').error.message, 'Sql error number: '), concat(activity('publish').error.errorCode, ':', first(split(last(split(activity('publish').error.message, 'Sql error number: ')), '.'))), activity('publish').error.errorCode)",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"errorMessage": {
