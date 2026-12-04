@@ -197,24 +197,6 @@
 							},
 							{
 								"source": {
-									"name": "Country",
-									"type": "String"
-								},
-								"sink": {
-									"name": "country"
-								}
-							},
-							{
-								"source": {
-									"name": "Country code",
-									"type": "String"
-								},
-								"sink": {
-									"name": "countryCode"
-								}
-							},
-							{
-								"source": {
 									"name": "Ad product",
 									"type": "String"
 								},
