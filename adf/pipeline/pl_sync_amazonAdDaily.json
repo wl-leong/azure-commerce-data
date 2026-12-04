@@ -32,11 +32,17 @@
 							"type": "String"
 						},
 						"environmentName": {
-							"value": "@if(endswith(pipeline().DataFactory, '-prod'), 'prod', 'dev')",
+							"value": {
+								"value": "@if(endswith(pipeline().DataFactory, '-prod'), 'prod', 'dev')",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"factoryName": {
-							"value": "@pipeline().DataFactory",
+							"value": {
+								"value": "@pipeline().DataFactory",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"loadType": {
@@ -44,7 +50,10 @@
 							"type": "String"
 						},
 						"pipelineName": {
-							"value": "@pipeline().Pipeline",
+							"value": {
+								"value": "@pipeline().Pipeline",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"sourceFile": {
@@ -1082,8 +1091,8 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.00:30:00",
-					"retry": 2,
+					"timeout": "0.02:00:00",
+					"retry": 0,
 					"retryIntervalInSeconds": 60
 				},
 				"userProperties": [],
