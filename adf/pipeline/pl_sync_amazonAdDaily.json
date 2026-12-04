@@ -1236,15 +1236,19 @@
 							},
 							"type": "Guid"
 						},
-						"failedStep": {
-							"value": "copy_to_staging",
-							"type": "String"
-						},
 						"errorCode": {
 							"value": {
-								"value": "@activity('copy_to_staging').error.errorCode",
+								"value": "@if(equals(activity('copy_to_staging').error.errorCode, 'ActionTimedOut'), 'Timeout', if(contains(toLower(activity('copy_to_staging').error.message), 'truncat'), 'ValueTooLong', if(or(contains(activity('copy_to_staging').error.message, 'ColumnNotFound'), contains(activity('copy_to_staging').error.message, 'column mapping')), 'HeaderChanged', if(or(contains(activity('copy_to_staging').error.message, 'BlobNotFound'), contains(activity('copy_to_staging').error.message, 'does not exist')), 'FileNotFound', 'CopyError'))))",
 								"type": "Expression"
 							},
+							"type": "String"
+						},
+						"errorMessage": {
+							"value": "@concat('Copy to staging failed: ', if(contains(activity('copy_to_staging').error.message, 'Message='), first(split(last(split(activity('copy_to_staging').error.message, 'Message=')), ',Source=')), activity('copy_to_staging').error.message))",
+							"type": "String"
+						},
+						"failedStep": {
+							"value": "copy_to_staging",
 							"type": "String"
 						}
 					}
@@ -1283,7 +1287,7 @@
 						},
 						"errorCode": {
 							"value": {
-								"value": "@if(contains(activity('publish').error.message, 'Sql error number: '), concat(activity('publish').error.errorCode, ':', first(split(last(split(activity('publish').error.message, 'Sql error number: ')), '.'))), activity('publish').error.errorCode)",
+								"value": "@if(equals(activity('publish').error.errorCode, 'ActionTimedOut'), 'Timeout', if(contains(activity('publish').error.message, 'Sql error number: 50001'), 'EmptyStaging', if(contains(activity('publish').error.message, 'Sql error number: 50004'), 'BadDateOrAdId', if(contains(activity('publish').error.message, 'Sql error number: 50006'), 'NotOneFile', if(contains(activity('publish').error.message, 'Sql error number: 50003'), 'NoRunningLog', 'SqlError')))))",
 								"type": "Expression"
 							},
 							"type": "String"
