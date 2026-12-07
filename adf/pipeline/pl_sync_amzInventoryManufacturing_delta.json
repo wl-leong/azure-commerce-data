@@ -14,7 +14,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.02:00:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -195,7 +195,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.02:00:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -238,7 +238,7 @@
 				"type": "SqlServerStoredProcedure",
 				"dependsOn": [],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:30:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -264,7 +264,7 @@
 							"type": "String"
 						},
 						"environmentName": {
-							"value": "dev",
+							"value": "@if(endswith(pipeline().DataFactory, '-prod'), 'prod', 'dev')",
 							"type": "String"
 						},
 						"factoryName": {
@@ -362,7 +362,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:10:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -410,7 +410,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:10:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -458,7 +458,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:10:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -476,11 +476,17 @@
 							"type": "Guid"
 						},
 						"errorCode": {
-							"value": "COMPLETE_LOG_FAILED",
+							"value": {
+								"value": "@if(equals(activity('publish_amzInventoryManufacturing').error.errorCode, 'ActionTimedOut'), 'Timeout', if(contains(activity('publish_amzInventoryManufacturing').error.message, 'Sql error number: 50001'), 'EmptyStaging', if(contains(activity('publish_amzInventoryManufacturing').error.message, 'Sql error number: 50004'), 'BadDateOrAdId', if(contains(activity('publish_amzInventoryManufacturing').error.message, 'Sql error number: 50006'), 'NotOneFile', if(contains(activity('publish_amzInventoryManufacturing').error.message, 'Sql error number: 50003'), 'NoRunningLog', 'SqlError')))))",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"errorMessage": {
-							"value": "Complete Sync Log failed",
+							"value": {
+								"value": "@if(equals(activity('publish_amzInventoryManufacturing').error.errorCode, 'ActionTimedOut'), 'Timeout', if(contains(activity('publish_amzInventoryManufacturing').error.message, 'Sql error number: 50001'), 'EmptyStaging', if(contains(activity('publish_amzInventoryManufacturing').error.message, 'Sql error number: 50004'), 'BadDateOrAdId', if(contains(activity('publish_amzInventoryManufacturing').error.message, 'Sql error number: 50006'), 'NotOneFile', if(contains(activity('publish_amzInventoryManufacturing').error.message, 'Sql error number: 50003'), 'NoRunningLog', 'SqlError')))))",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"failedStep": {
@@ -574,7 +580,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:30:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -606,7 +612,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:30:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
