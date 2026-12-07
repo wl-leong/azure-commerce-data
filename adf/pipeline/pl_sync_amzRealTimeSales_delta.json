@@ -14,7 +14,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:30:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -24,7 +24,10 @@
 				"typeProperties": {
 					"source": {
 						"type": "SqlServerSource",
-						"sqlReaderQuery": "SELECT\r\n    orderDate, country, corporateId, invId, [ASIN], orderedQty, orderedRevenue, lastModifiedTime\r\nFROM vw_amazonRealTimeSales\r\nWHERE lastModifiedTime >  DATEADD(MINUTE, -10, '@{if(equals(pipeline().parameters.loadType, 'Full'), '1900-01-01 00:00:00.000', formatDateTime(activity('lkp_old_watermark').output.firstRow.watermarkValue, 'yyyy-MM-dd HH:mm:ss.fff'))}')\r\n  AND lastModifiedTime <= '@{formatDateTime(activity('lkp_new_watermark').output.firstRow.watermarkValue, 'yyyy-MM-dd HH:mm:ss.fff')}'",
+						"sqlReaderQuery": {
+							"value": "SELECT\r\n    orderDate, country, corporateId, invId, [ASIN], orderedQty, orderedRevenue, lastModifiedTime\r\nFROM vw_amazonRealTimeSales\r\nWHERE lastModifiedTime >  DATEADD(MINUTE, -10, '@{if(equals(pipeline().parameters.loadType, 'Full'), '1900-01-01 00:00:00.000', formatDateTime(activity('lkp_old_watermark').output.firstRow.watermarkValue, 'yyyy-MM-dd HH:mm:ss.fff'))}')\r\n  AND lastModifiedTime <= '@{formatDateTime(activity('lkp_new_watermark').output.firstRow.watermarkValue, 'yyyy-MM-dd HH:mm:ss.fff')}'",
+							"type": "Expression"
+						},
 						"queryTimeout": "02:00:00",
 						"partitionOption": "None"
 					},
@@ -160,7 +163,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.02:00:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -203,7 +206,7 @@
 				"type": "SqlServerStoredProcedure",
 				"dependsOn": [],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:30:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -229,7 +232,7 @@
 							"type": "String"
 						},
 						"environmentName": {
-							"value": "dev",
+							"value": "@if(endswith(pipeline().DataFactory, '-prod'), 'prod', 'dev')",
 							"type": "String"
 						},
 						"factoryName": {
@@ -277,7 +280,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:10:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -327,7 +330,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:10:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -375,7 +378,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:10:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -393,11 +396,17 @@
 							"type": "Guid"
 						},
 						"errorCode": {
-							"value": "PUBLISH_FAILED",
+							"value": {
+								"value": "@if(equals(activity('publish_amz_realtimeSales').error.errorCode, 'ActionTimedOut'), 'Timeout', if(contains(activity('publish_amz_realtimeSales').error.message, 'Sql error number: 50001'), 'EmptyStaging', if(contains(activity('publish_amz_realtimeSales').error.message, 'Sql error number: 50004'), 'BadDateOrAdId', if(contains(activity('publish_amz_realtimeSales').error.message, 'Sql error number: 50006'), 'NotOneFile', if(contains(activity('publish_amz_realtimeSales').error.message, 'Sql error number: 50003'), 'NoRunningLog', 'SqlError')))))",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"errorMessage": {
-							"value": "Amz Realtime Sales publish to table failed",
+							"value": {
+								"value": "@if(equals(activity('publish_amz_realtimeSales').error.errorCode, 'ActionTimedOut'), 'Timeout', if(contains(activity('publish_amz_realtimeSales').error.message, 'Sql error number: 50001'), 'EmptyStaging', if(contains(activity('publish_amz_realtimeSales').error.message, 'Sql error number: 50004'), 'BadDateOrAdId', if(contains(activity('publish_amz_realtimeSales').error.message, 'Sql error number: 50006'), 'NotOneFile', if(contains(activity('publish_amz_realtimeSales').error.message, 'Sql error number: 50003'), 'NoRunningLog', 'SqlError')))))",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"failedStep": {
@@ -423,7 +432,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:30:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -539,7 +548,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:30:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
@@ -571,7 +580,7 @@
 					}
 				],
 				"policy": {
-					"timeout": "0.12:00:00",
+					"timeout": "0.00:30:00",
 					"retry": 0,
 					"retryIntervalInSeconds": 30,
 					"secureOutput": false,
