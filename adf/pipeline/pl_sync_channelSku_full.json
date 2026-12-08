@@ -434,7 +434,7 @@
 						},
 						"errorCode": {
 							"value": {
-								"value": "@if(equals(activity('publish_channelSku').error.errorCode, 'ActionTimedOut'), 'Timeout', if(contains(activity('publish_channelSku').error.message, 'Sql error number: 50001'), 'EmptyStaging', if(contains(activity('publish_channelSku').error.message, 'Sql error number: 50004'), 'BadDateOrAdId', if(contains(activity('publish_channelSku').error.message, 'Sql error number: 50006'), 'NotOneFile', if(contains(activity('publish_channelSku').error.message, 'Sql error number: 50003'), 'NoRunningLog', 'SqlError')))))",
+								"value": "@if(equals(activity('publish_channelSku').error.errorCode, 'ActionTimedOut'), 'Timeout',\n if(contains(activity('publish_channelSku').error.message, 'Sql error number: 50001'), 'EmptyStaging',\n if(contains(activity('publish_channelSku').error.message, 'Sql error number: 50002'), 'AmbientTransaction',\n if(contains(activity('publish_channelSku').error.message, 'Sql error number: 50003'), 'NoRunningLog',\n if(or(contains(activity('publish_channelSku').error.message, 'Sql error number: 2601'),\n       contains(activity('publish_channelSku').error.message, 'Sql error number: 2627')), 'DuplicateKey',\n 'SqlError')))))",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -506,7 +506,7 @@
 				}
 			},
 			{
-				"name": "fail activity",
+				"name": "fail_start_pipeline",
 				"type": "Fail",
 				"dependsOn": [
 					{
