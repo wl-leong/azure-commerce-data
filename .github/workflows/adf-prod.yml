@@ -1,0 +1,192 @@
+name: ADF deploy prod
+
+# Manual only. Builds the ARM template from adf/ on main, swaps in the prod
+# connection values, and deploys to adf-commerce-data-prod.
+# Triggers: by default the factory's triggers are left as they were before the
+# deploy (all stopped on the first deploy). Tick start_git_triggers to start
+# every trigger git marks Started instead.
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_git_triggers:
+        description: 'Start every trigger marked Started in git (leave off for the first deploy)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate and export ADF
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The template is exported from the dev factory definition in git; prod
+      # values are applied as parameter overrides in the deploy job.
+      SOURCE_FACTORY_ID: /subscriptions/524f210b-ca0e-464e-ae1c-6fd0678c36c9/resourceGroups/rg-dev-eastus-datafactory-02/providers/Microsoft.DataFactory/factories/adf-commerce-data-dev
+    steps:
+      - name: Allow main only
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Prod deploys run from main only."
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install pinned Microsoft ADF utility
+        run: npm install --prefix .ci-tools --no-audit --no-fund --ignore-scripts --save-exact @microsoft/azure-data-factory-utilities@1.0.3
+      - name: Validate and export deployment templates
+        run: node .ci-tools/node_modules/@microsoft/azure-data-factory-utilities/lib/index.js export "$GITHUB_WORKSPACE/adf" "$SOURCE_FACTORY_ID" ARMTemplate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adf-template-prod
+          path: ARMTemplate/
+          if-no-files-found: error
+          retention-days: 30
+
+  deploy:
+    name: Deploy production ADF
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: prod
+    concurrency:
+      group: adf-commerce-data-prod-deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AZURE_DATA_FACTORY_NAME: ${{ vars.AZURE_DATA_FACTORY_NAME }}
+      START_GIT_TRIGGERS: ${{ inputs.start_git_triggers }}
+      # Prod connection values. Every key must exist in the exported template,
+      # or the deploy stops before touching the factory.
+      PROD_SQL_SERVER: sql-prod-eastus-cf.database.windows.net
+      PROD_KEYVAULT_URL: https://kv-commerce-data-prod.vault.azure.net/
+    steps:
+      - name: Verify deployment settings
+        shell: pwsh
+        run: |
+          foreach ($name in @('AZURE_CLIENT_ID','AZURE_TENANT_ID','AZURE_SUBSCRIPTION_ID','AZURE_RESOURCE_GROUP','AZURE_DATA_FACTORY_NAME')) {
+            if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) {
+              throw "Missing prod environment variable: $name"
+            }
+          }
+          if ($env:AZURE_DATA_FACTORY_NAME -ne 'adf-commerce-data-prod') {
+            throw 'This workflow is approved only for the production factory.'
+          }
+      - uses: actions/download-artifact@v4
+        with:
+          name: adf-template-prod
+          path: ARMTemplate
+      - name: Sign in to Azure without a password
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          enable-AzPSSession: true
+      - name: Deploy factory resources safely
+        uses: azure/powershell@v2
+        with:
+          azPSVersion: latest
+          inlineScript: |
+            $ErrorActionPreference = 'Stop'
+            $group = $env:AZURE_RESOURCE_GROUP
+            $factory = $env:AZURE_DATA_FACTORY_NAME
+            $templatePath = Join-Path $env:GITHUB_WORKSPACE 'ARMTemplate/ARMTemplateForFactory.json'
+            $parametersPath = Join-Path $env:GITHUB_WORKSPACE 'ARMTemplate/ARMTemplateParametersForFactory.json'
+            $template = Get-Content -LiteralPath $templatePath -Raw | ConvertFrom-Json -AsHashtable
+            $parameters = Get-Content -LiteralPath $parametersPath -Raw | ConvertFrom-Json -AsHashtable
+
+            # Shared runtime lifecycle stays outside application deployment.
+            # Verify its linked definition matches, then omit runtime PUT operations.
+            $runtimePath = "/subscriptions/$env:AZURE_SUBSCRIPTION_ID/resourceGroups/$group/providers/Microsoft.DataFactory/factories/$factory/integrationRuntimes/ir-onprem-prod-shared?api-version=2018-06-01"
+            $runtime = (Invoke-AzRestMethod -Path $runtimePath -Method GET).Content | ConvertFrom-Json
+            if ($runtime.properties.type -ne 'SelfHosted') {
+              throw 'Expected an existing shared self-hosted runtime.'
+            }
+            $expectedRuntime = '/subscriptions/a39835b7-fa99-4c2d-b5bd-4c60768a4bc8/resourcegroups/rg-prod-eastus-datafactory-01/providers/Microsoft.DataFactory/factories/adf-cypressfulfillment/integrationruntimes/shlr-localtech'
+            if ($runtime.properties.typeProperties.linkedInfo.resourceId -ine $expectedRuntime) {
+              throw 'The linked runtime does not match the reviewed source runtime.'
+            }
+            $template.resources = @($template.resources | Where-Object { $_.type -notmatch '/integrationRuntimes$' })
+            foreach ($resource in $template.resources) {
+              if ($resource.ContainsKey('dependsOn')) {
+                $resource.dependsOn = @($resource.dependsOn | Where-Object { $_ -notmatch '/integrationRuntimes/' })
+              }
+            }
+
+            $deploymentParameters = @{}
+            foreach ($key in $parameters.parameters.Keys) {
+              if ($template.parameters.ContainsKey($key) -and $key -ne 'factoryName') {
+                $deploymentParameters[$key] = $parameters.parameters[$key].value
+              }
+            }
+            $deploymentParameters['factoryName'] = $factory
+
+            # Prod overrides. Stop if a key is missing so the factory can never be
+            # deployed with the dev server or vault.
+            $overrides = [ordered]@{
+              'ls_azure_sql_properties_typeProperties_server'   = $env:PROD_SQL_SERVER
+              'ls_keyvault_properties_typeProperties_baseUrl'   = $env:PROD_KEYVAULT_URL
+            }
+            foreach ($key in $overrides.Keys) {
+              if (-not $template.parameters.ContainsKey($key)) {
+                throw "Template parameter '$key' not found. Check the ADF parameter configuration before deploying to prod."
+              }
+              $deploymentParameters[$key] = $overrides[$key]
+              Write-Output "Override: $key = $($overrides[$key])"
+            }
+
+            $triggers = @(Get-AzDataFactoryV2Trigger -ResourceGroupName $group -DataFactoryName $factory)
+            $started = @($triggers | Where-Object { $_.Properties.RuntimeState -eq 'Started' })
+            foreach ($trigger in $started) {
+              Stop-AzDataFactoryV2Trigger -ResourceGroupName $group -DataFactoryName $factory -Name $trigger.Name -Force | Out-Null
+            }
+
+            $gitTriggers = @($template.resources |
+              Where-Object { $_.type -match '/triggers$' } |
+              ForEach-Object { ($_.name -split '/')[-1] -replace "'\)\]$", '' })
+            $wantedTriggers = @($template.resources |
+              Where-Object { $_.type -match '/triggers$' -and $_.properties.runtimeState -eq 'Started' } |
+              ForEach-Object { ($_.name -split '/')[-1] -replace "'\)\]$", '' })
+
+            # Deploy every trigger definition stopped.
+            foreach ($resource in $template.resources) {
+              if ($resource.type -match '/triggers$') {
+                $resource.properties.runtimeState = 'Stopped'
+              }
+            }
+            $safeTemplate = Join-Path $env:RUNNER_TEMP 'adf-prod-template.json'
+            $template | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $safeTemplate -Encoding utf8
+
+            New-AzResourceGroupDeployment -Name "adf-prod-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT" -ResourceGroupName $group -TemplateFile $safeTemplate -TemplateParameterObject $deploymentParameters -Mode Incremental -ErrorAction Stop | Out-Null
+
+            # Default: restart only triggers that were running before this deploy and
+            # are still in git. With start_git_triggers: start what git marks Started.
+            if ($env:START_GIT_TRIGGERS -eq 'true') {
+              $toStart = @($wantedTriggers) | Sort-Object -Unique
+            } else {
+              $toStart = @($started | ForEach-Object { $_.Name } | Where-Object { $gitTriggers -contains $_ }) | Sort-Object -Unique
+            }
+            foreach ($name in $toStart) {
+              Start-AzDataFactoryV2Trigger -ResourceGroupName $group -DataFactoryName $factory -Name $name -Force | Out-Null
+            }
+
+            $orphans = @($triggers | Where-Object { $gitTriggers -notcontains $_.Name } | ForEach-Object { $_.Name })
+            if ($orphans.Count -gt 0) {
+              Write-Output "::warning::Triggers in the factory but not in git (stopped; delete in live mode): $($orphans -join ', ')"
+            }
+            if ($toStart.Count -gt 0) {
+              Write-Output "Production deployment succeeded. Started triggers: $($toStart -join ', ')"
+            } else {
+              Write-Output "Production deployment succeeded. All triggers left stopped."
+            }
