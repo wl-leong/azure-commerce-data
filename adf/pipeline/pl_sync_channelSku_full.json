@@ -40,6 +40,18 @@
 						"mappings": [
 							{
 								"source": {
+									"name": "corporateId",
+									"type": "Int32",
+									"physicalType": "int"
+								},
+								"sink": {
+									"name": "corporateId",
+									"type": "Int32",
+									"physicalType": "int"
+								}
+							},
+							{
+								"source": {
 									"name": "channel",
 									"type": "String",
 									"physicalType": "varchar"
