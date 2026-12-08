@@ -2,11 +2,17 @@
 	"name": "tr_sync_240min_at55_full",
 	"properties": {
 		"annotations": [],
-		"runtimeState": "Started",
+		"runtimeState": "Stopped",
 		"pipelines": [
 			{
 				"pipelineReference": {
 					"referenceName": "pl_sync_inventoryAging_full",
+					"type": "PipelineReference"
+				}
+			},
+			{
+				"pipelineReference": {
+					"referenceName": "pl_sync_channelSku_full",
 					"type": "PipelineReference"
 				}
 			}
