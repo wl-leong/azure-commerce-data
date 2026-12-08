@@ -1,0 +1,71 @@
+{
+	"name": "ds_onprem_channelSku",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_onprem_sql",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "SqlServerTable",
+		"schema": [
+			{
+				"name": "channel",
+				"type": "varchar"
+			},
+			{
+				"name": "csID",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "invID",
+				"type": "bigint",
+				"precision": 19
+			},
+			{
+				"name": "upc",
+				"type": "varchar"
+			},
+			{
+				"name": "modelNo",
+				"type": "varchar"
+			},
+			{
+				"name": "csSku",
+				"type": "varchar"
+			},
+			{
+				"name": "merchantSKU",
+				"type": "varchar"
+			},
+			{
+				"name": "csCost",
+				"type": "decimal",
+				"precision": 18,
+				"scale": 2
+			},
+			{
+				"name": "rebate",
+				"type": "decimal",
+				"precision": 18,
+				"scale": 2
+			},
+			{
+				"name": "rebateStartDate",
+				"type": "datetime",
+				"precision": 23,
+				"scale": 3
+			},
+			{
+				"name": "rebateEndDate",
+				"type": "datetime",
+				"precision": 23,
+				"scale": 3
+			}
+		],
+		"typeProperties": {
+			"schema": "dbo",
+			"table": "vw_dropshipSku"
+		}
+	}
+}
