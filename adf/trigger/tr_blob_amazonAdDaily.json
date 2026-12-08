@@ -1,0 +1,18 @@
+{
+	"name": "tr_blob_amazonAdDaily",
+	"properties": {
+		"annotations": [],
+		"runtimeState": "Stopped",
+		"pipelines": [],
+		"type": "BlobEventsTrigger",
+		"typeProperties": {
+			"blobPathBeginsWith": "/amazon/blobs/Amazon Daily Ad Report/",
+			"blobPathEndsWith": ".csv",
+			"ignoreEmptyBlobs": true,
+			"scope": "/subscriptions/a39835b7-fa99-4c2d-b5bd-4c60768a4bc8/resourceGroups/rg-prod-eastus-datafactory-02/providers/Microsoft.Storage/storageAccounts/stcommercedataprod",
+			"events": [
+				"Microsoft.Storage.BlobCreated"
+			]
+		}
+	}
+}
