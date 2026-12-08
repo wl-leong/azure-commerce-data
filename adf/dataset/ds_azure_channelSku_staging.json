@@ -1,0 +1,67 @@
+{
+	"name": "ds_azure_channelSku_staging",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_azure_sql",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "channel",
+				"type": "varchar"
+			},
+			{
+				"name": "csId",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "invid",
+				"type": "bigint",
+				"precision": 19
+			},
+			{
+				"name": "upc",
+				"type": "varchar"
+			},
+			{
+				"name": "modelno",
+				"type": "varchar"
+			},
+			{
+				"name": "csSku",
+				"type": "varchar"
+			},
+			{
+				"name": "merchantSku",
+				"type": "varchar"
+			},
+			{
+				"name": "csCost",
+				"type": "decimal",
+				"precision": 18,
+				"scale": 2
+			},
+			{
+				"name": "rebate",
+				"type": "decimal",
+				"precision": 18,
+				"scale": 2
+			},
+			{
+				"name": "rebateStartDate",
+				"type": "date"
+			},
+			{
+				"name": "rebateEndDate",
+				"type": "date"
+			}
+		],
+		"typeProperties": {
+			"schema": "staging",
+			"table": "channelSku"
+		}
+	}
+}
