@@ -3,7 +3,18 @@
 	"properties": {
 		"annotations": [],
 		"runtimeState": "Stopped",
-		"pipelines": [],
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "pl_sync_amazonAdDaily",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"folderPath": "@trigger().outputs.body.folderPath",
+					"fileName": "@trigger().outputs.body.fileName"
+				}
+			}
+		],
 		"type": "BlobEventsTrigger",
 		"typeProperties": {
 			"blobPathBeginsWith": "/amazon/blobs/Amazon Daily Ad Report/",
