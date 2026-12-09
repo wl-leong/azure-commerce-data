@@ -1,0 +1,32 @@
+{
+	"name": "ds_fileshare_binary",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_onprem_fileshare",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"filePath": {
+				"type": "string"
+			},
+			"fileName": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "Binary",
+		"typeProperties": {
+			"location": {
+				"type": "FileServerLocation",
+				"fileName": {
+					"value": "@dataset().fileName",
+					"type": "Expression"
+				},
+				"folderPath": {
+					"value": "@dataset().filePath",
+					"type": "Expression"
+				}
+			}
+		}
+	}
+}
