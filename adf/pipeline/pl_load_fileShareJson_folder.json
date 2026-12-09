@@ -103,7 +103,7 @@
 										"type": "Expression"
 									},
 									"fileName": {
-										"value": "@item().fileName",
+										"value": "@item().Name",
 										"type": "Expression"
 									},
 									"entityName": {
