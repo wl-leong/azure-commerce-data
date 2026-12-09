@@ -442,14 +442,14 @@
 						},
 						"rowsCopied": {
 							"value": {
-								"value": "@activity('copy_to_staging').output.rowsWritten",
+								"value": "@activity('copy_to_staging').output.dataWritten",
 								"type": "Expression"
 							},
 							"type": "Int64"
 						},
 						"rowsRead": {
 							"value": {
-								"value": "@activity('copy_to_staging').output.rowsRead",
+								"value": "@activity('copy_to_staging').output.dataRead",
 								"type": "Expression"
 							},
 							"type": "Int64"
