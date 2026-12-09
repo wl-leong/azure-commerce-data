@@ -1,0 +1,39 @@
+{
+	"name": "ds_fileshare_json_text",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_onprem_fileshare",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"folderPath": {
+				"type": "string"
+			},
+			"fileName": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "DelimitedText",
+		"typeProperties": {
+			"location": {
+				"type": "FileServerLocation",
+				"fileName": {
+					"value": "@dataset().fileName",
+					"type": "Expression"
+				},
+				"folderPath": {
+					"value": "@dataset().folderPath",
+					"type": "Expression"
+				}
+			},
+			"columnDelimiter": "\u0001",
+			"rowDelimiter": "\u0002",
+			"encodingName": "UTF-8",
+			"escapeChar": "",
+			"firstRowAsHeader": false,
+			"quoteChar": ""
+		},
+		"schema": []
+	}
+}
