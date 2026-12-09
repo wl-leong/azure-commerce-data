@@ -1,0 +1,29 @@
+{
+	"name": "ds_azure_fileShareJson_staging",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_azure_sql",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "fileCategory",
+				"type": "nvarchar"
+			},
+			{
+				"name": "fileName",
+				"type": "nvarchar"
+			},
+			{
+				"name": "jsonContent",
+				"type": "nvarchar"
+			}
+		],
+		"typeProperties": {
+			"schema": "staging",
+			"table": "fileShareJson"
+		}
+	}
+}
