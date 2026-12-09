@@ -23,10 +23,15 @@
 								"value": "@pipeline().parameters.folderPath",
 								"type": "Expression"
 							},
-							"fileName": "''"
+							"fileName": {
+								"value": "@string('')",
+								"type": "Expression"
+							}
 						}
 					},
-					"fieldList": [],
+					"fieldList": [
+						"childItems"
+					],
 					"storeSettings": {
 						"type": "FileServerReadSettings",
 						"enablePartitionDiscovery": false
@@ -94,7 +99,7 @@
 								"waitOnCompletion": true,
 								"parameters": {
 									"folderPath": {
-										"value": "@item().folderPath",
+										"value": "@pipeline().parameters.folderPath",
 										"type": "Expression"
 									},
 									"fileName": {
@@ -102,15 +107,15 @@
 										"type": "Expression"
 									},
 									"entityName": {
-										"value": "@item().entityName",
+										"value": "@pipeline().parameters.entityName",
 										"type": "Expression"
 									},
 									"parseProcedure": {
-										"value": "@item().parseProcedure",
+										"value": "@pipeline().parameters.parseProcedure",
 										"type": "Expression"
 									},
 									"archiveSubfolder": {
-										"value": "@item().archiveSubfolder",
+										"value": "@pipeline().parameters.archiveSubfolder",
 										"type": "Expression"
 									}
 								}
