@@ -162,7 +162,7 @@
 					"storedProcedureParameters": {
 						"fileName": {
 							"value": {
-								"value": "@pipeline().parameters.fileName",
+								"value": "@concat(pipeline().parameters.folderPath, '/', pipeline().parameters.fileName)",
 								"type": "Expression"
 							},
 							"type": "String"
