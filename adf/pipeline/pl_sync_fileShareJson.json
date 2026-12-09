@@ -442,7 +442,7 @@
 						},
 						"rowsCopied": {
 							"value": {
-								"value": "@activity('publish_fileJson').output.rowsCopied",
+								"value": "@activity('publish_fileJson').output.rowsWritten",
 								"type": "Expression"
 							},
 							"type": "Int64"
