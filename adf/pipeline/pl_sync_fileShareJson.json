@@ -105,13 +105,20 @@
 						},
 						"sourceSystem": {
 							"value": {
-								"value": "@concat(pipeline().parameters.folderPath, '/', pipeline().parameters.fileName)",
+								"value": "onpremFileShare",
 								"type": "Expression"
 							},
 							"type": "String"
 						},
 						"targetObject": {
 							"value": "dbo.FileShareJson",
+							"type": "String"
+						},
+						"sourceFile": {
+							"value": {
+								"value": "@concat(pipeline().parameters.folderPath, '/', pipeline().parameters.fileName)",
+								"type": "Expression"
+							},
 							"type": "String"
 						}
 					}
@@ -258,7 +265,7 @@
 						],
 						"typeConversion": true,
 						"typeConversionSettings": {
-							"allowDataTruncation": true,
+							"allowDataTruncation": false,
 							"treatBooleanAsNumber": false
 						}
 					}
@@ -334,6 +341,74 @@
 							"linkedServiceName": {
 								"referenceName": "ls_azure_sql",
 								"type": "LinkedServiceReference"
+							}
+						},
+						{
+							"name": "fail_parse_log",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [
+								{
+									"activity": "parse_json",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.00:30:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"storedProcedureName": "[dbo].[SSP_DataSyncRun_Fail]",
+								"storedProcedureParameters": {
+									"adfRunId": {
+										"value": {
+											"value": "@pipeline().RunId",
+											"type": "Expression"
+										},
+										"type": "Guid"
+									},
+									"errorCode": {
+										"value": "ParseError",
+										"type": "String"
+									},
+									"errorMessage": {
+										"value": {
+											"value": "@activity('parse_json').error.message",
+											"type": "Expression"
+										},
+										"type": "String"
+									},
+									"failedStep": {
+										"value": "parse_json",
+										"type": "String"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_azure_sql",
+								"type": "LinkedServiceReference"
+							}
+						},
+						{
+							"name": "fail_parse",
+							"type": "Fail",
+							"dependsOn": [
+								{
+									"activity": "fail_parse_log",
+									"dependencyConditions": [
+										"Completed"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"message": "pl_sync_fileShareJson failed at parse_json.",
+								"errorCode": "SYNC_FAILED"
 							}
 						}
 					]
@@ -491,11 +566,17 @@
 							"type": "Guid"
 						},
 						"errorCode": {
-							"value": "FAIL_CLEAR_LOG",
+							"value": {
+								"value": "@activity('clear_staging').error.errorCode",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"errorMessage": {
-							"value": "Clear staging failed; inspect ADF diagnostics.",
+							"value": {
+								"value": "@activity('clear_staging').error.message",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"failedStep": {
@@ -594,7 +675,7 @@
 						},
 						"errorCode": {
 							"value": {
-								"value": "@activity('publish_fileJson').error.code",
+								"value": "@activity('publish_fileJson').error.errorCode",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -648,7 +729,7 @@
 						},
 						"errorCode": {
 							"value": {
-								"value": "@activity('archive_file').error.code",
+								"value": "@activity('archive_file').error.errorCode",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -669,6 +750,74 @@
 				"linkedServiceName": {
 					"referenceName": "ls_azure_sql",
 					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "fail_clear_pipeline",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "fail_clear_staging",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": "pl_sync_fileShareJson failed at clear_staging.",
+					"errorCode": "SYNC_FAILED"
+				}
+			},
+			{
+				"name": "fail_copy_to_staging_pipeline",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "fail_copy_to_staging",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": "pl_sync_fileShareJson failed at copy_to_staging",
+					"errorCode": "SYNC_FAILED"
+				}
+			},
+			{
+				"name": "fail_publish_pipeline",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "fail_publish",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": "pl_sync_fileShareJson failed at failed at publish.",
+					"errorCode": "SYNC_FAILED"
+				}
+			},
+			{
+				"name": "fail_archive_pipeline",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "fail_archive_file",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": "pl_sync_fileShareJson failed at archive_file",
+					"errorCode": "SYNC_FAILED"
 				}
 			}
 		],

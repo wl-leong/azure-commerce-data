@@ -1,0 +1,96 @@
+{
+	"name": "pl_run_fileShareFeeds",
+	"properties": {
+		"activities": [
+			{
+				"name": "for_each_feed",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "lookup_feed",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('lookup_feed').output.value",
+						"type": "Expression"
+					},
+					"isSequential": true,
+					"activities": [
+						{
+							"name": "run_load_for_feed",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "pl_load_fileShareJson_folder",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"folderPath": {
+										"value": "@item().folderPath",
+										"type": "Expression"
+									},
+									"entityName": {
+										"value": "@item().entityName",
+										"type": "Expression"
+									},
+									"parseProcedure": {
+										"value": "@item().parseProcedure",
+										"type": "Expression"
+									},
+									"archiveSubfolder": {
+										"value": "@item().archiveSubfolder",
+										"type": "Expression"
+									}
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "lookup_feed",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.00:30:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderStoredProcedureName": "[dbo].[SSP_SelectFileShareFeed]",
+						"storedProcedureParameters": {
+							"scheduleGroup": {
+								"type": "String",
+								"value": "''"
+							}
+						},
+						"queryTimeout": "00:30:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "ds_azure_fileShareJson_staging",
+						"type": "DatasetReference"
+					},
+					"firstRowOnly": false
+				}
+			}
+		],
+		"annotations": []
+	}
+}
