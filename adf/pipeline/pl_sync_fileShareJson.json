@@ -265,7 +265,7 @@
 						],
 						"typeConversion": true,
 						"typeConversionSettings": {
-							"allowDataTruncation": true,
+							"allowDataTruncation": false,
 							"treatBooleanAsNumber": false
 						}
 					}
@@ -675,7 +675,7 @@
 						},
 						"errorCode": {
 							"value": {
-								"value": "@activity('publish_fileJson').error.code",
+								"value": "@activity('publish_fileJson').error.errorCode",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -729,7 +729,7 @@
 						},
 						"errorCode": {
 							"value": {
-								"value": "@activity('archive_file').error.code",
+								"value": "@activity('archive_file').error.errorCode",
 								"type": "Expression"
 							},
 							"type": "String"
