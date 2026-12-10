@@ -706,7 +706,7 @@
 						},
 						"errorMessage": {
 							"value": {
-								"value": "@activity('parse_json').error.message",
+								"value": "@activity('If Parse').error.message",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -725,7 +725,38 @@
 			{
 				"name": "fail_parse_pipeline",
 				"type": "Fail",
-				"dependsOn": [],
+				"dependsOn": [
+					{
+						"activity": "fail_if_parse",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "fail_clear_staging",
+						"dependencyConditions": [
+							"Completed"
+						]
+					},
+					{
+						"activity": "fail_copy_to_staging",
+						"dependencyConditions": [
+							"Completed"
+						]
+					},
+					{
+						"activity": "fail_publish",
+						"dependencyConditions": [
+							"Completed"
+						]
+					},
+					{
+						"activity": "fail_archive_file",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
 				"userProperties": [],
 				"typeProperties": {
 					"message": "pl_sync_fileShareJson failed at parse_json.",
