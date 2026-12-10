@@ -731,25 +731,69 @@
 						"dependencyConditions": [
 							"Succeeded"
 						]
-					},
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": "pl_sync_fileShareJson failed at parse_json.",
+					"errorCode": "SYNC_FAILED"
+				}
+			},
+			{
+				"name": "fail_clear_pipeline",
+				"type": "Fail",
+				"dependsOn": [
 					{
 						"activity": "fail_clear_staging",
 						"dependencyConditions": [
 							"Completed"
 						]
-					},
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": "pl_sync_fileShareJson failed at clear_staging.",
+					"errorCode": "SYNC_FAILED"
+				}
+			},
+			{
+				"name": "fail_copy_to_staging_pipeline",
+				"type": "Fail",
+				"dependsOn": [
 					{
 						"activity": "fail_copy_to_staging",
 						"dependencyConditions": [
 							"Completed"
 						]
-					},
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": "pl_sync_fileShareJson failed at copy_to_staging",
+					"errorCode": "SYNC_FAILED"
+				}
+			},
+			{
+				"name": "fail_publish_pipeline",
+				"type": "Fail",
+				"dependsOn": [
 					{
 						"activity": "fail_publish",
 						"dependencyConditions": [
 							"Completed"
 						]
-					},
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": "pl_sync_fileShareJson failed at failed at publish.",
+					"errorCode": "SYNC_FAILED"
+				}
+			},
+			{
+				"name": "fail_archive_pipeline",
+				"type": "Fail",
+				"dependsOn": [
 					{
 						"activity": "fail_archive_file",
 						"dependencyConditions": [
@@ -759,7 +803,7 @@
 				],
 				"userProperties": [],
 				"typeProperties": {
-					"message": "pl_sync_fileShareJson failed at parse_json.",
+					"message": "pl_sync_fileShareJson failed at archive_file",
 					"errorCode": "SYNC_FAILED"
 				}
 			}
