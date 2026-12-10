@@ -350,7 +350,7 @@
 								{
 									"activity": "parse_json",
 									"dependencyConditions": [
-										"Succeeded"
+										"Failed"
 									]
 								}
 							],
@@ -401,7 +401,7 @@
 								{
 									"activity": "fail_parse_log",
 									"dependencyConditions": [
-										"Succeeded"
+										"Completed"
 									]
 								}
 							],
