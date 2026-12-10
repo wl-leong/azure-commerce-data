@@ -105,13 +105,20 @@
 						},
 						"sourceSystem": {
 							"value": {
-								"value": "@concat(pipeline().parameters.folderPath, '/', pipeline().parameters.fileName)",
+								"value": "onpremFileShare",
 								"type": "Expression"
 							},
 							"type": "String"
 						},
 						"targetObject": {
 							"value": "dbo.FileShareJson",
+							"type": "String"
+						},
+						"sourceFile": {
+							"value": {
+								"value": "@concat(pipeline().parameters.folderPath, '/', pipeline().parameters.fileName)",
+								"type": "Expression"
+							},
 							"type": "String"
 						}
 					}
