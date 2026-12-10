@@ -719,7 +719,7 @@
 						},
 						"errorMessage": {
 							"value": {
-								"value": "@activity('If Parse').error.message",
+								"value": "@activity('parse_json').error.message",
 								"type": "Expression"
 							},
 							"type": "String"
