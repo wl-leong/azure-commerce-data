@@ -3,115 +3,11 @@
 	"properties": {
 		"activities": [
 			{
-				"name": "start_sync_log",
-				"type": "SqlServerStoredProcedure",
-				"dependsOn": [],
-				"policy": {
-					"timeout": "0.00:10:00",
-					"retry": 2,
-					"retryIntervalInSeconds": 30
-				},
-				"userProperties": [],
-				"typeProperties": {
-					"storedProcedureName": "[dbo].[SSP_DataSyncRun_Start]",
-					"storedProcedureParameters": {
-						"adfRunId": {
-							"value": {
-								"value": "@pipeline().RunId",
-								"type": "Expression"
-							},
-							"type": "Guid"
-						},
-						"domain": {
-							"value": "Advertising",
-							"type": "String"
-						},
-						"entityName": {
-							"value": "amazonAdDaily",
-							"type": "String"
-						},
-						"environmentName": {
-							"value": {
-								"value": "@if(endswith(pipeline().DataFactory, '-prod'), 'prod', 'dev')",
-								"type": "Expression"
-							},
-							"type": "String"
-						},
-						"factoryName": {
-							"value": {
-								"value": "@pipeline().DataFactory",
-								"type": "Expression"
-							},
-							"type": "String"
-						},
-						"loadType": {
-							"value": "Delta",
-							"type": "String"
-						},
-						"pipelineName": {
-							"value": {
-								"value": "@pipeline().Pipeline",
-								"type": "Expression"
-							},
-							"type": "String"
-						},
-						"sourceFile": {
-							"type": "String"
-						},
-						"sourceSystem": {
-							"value": "amazonAds",
-							"type": "String"
-						},
-						"targetObject": {
-							"value": "dbo.AmazonAdDaily",
-							"type": "String"
-						}
-					}
-				},
-				"linkedServiceName": {
-					"referenceName": "ls_azure_sql",
-					"type": "LinkedServiceReference"
-				}
-			},
-			{
-				"name": "Stored procedure1",
-				"type": "SqlServerStoredProcedure",
-				"dependsOn": [
-					{
-						"activity": "start_sync_log",
-						"dependencyConditions": [
-							"Succeeded"
-						]
-					}
-				],
-				"policy": {
-					"timeout": "0.12:00:00",
-					"retry": 0,
-					"retryIntervalInSeconds": 30,
-					"secureOutput": false,
-					"secureInput": false
-				},
-				"userProperties": [],
-				"typeProperties": {
-					"storedProcedureName": "[dbo].[SSP_SelectFileShareFeed]",
-					"storedProcedureParameters": {
-						"scheduleGroup": {
-							"value": "",
-							"type": "String"
-						}
-					}
-				},
-				"linkedServiceName": {
-					"referenceName": "ls_azure_sql",
-					"type": "LinkedServiceReference"
-				}
-			},
-			{
-				"name": "ForEach row",
+				"name": "for_each_feed",
 				"type": "ForEach",
 				"dependsOn": [
 					{
-						"activity": "Stored procedure1",
+						"activity": "lookup_feed",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -120,13 +16,13 @@
 				"userProperties": [],
 				"typeProperties": {
 					"items": {
-						"value": "@activity('Stored procedure1').output",
+						"value": "@activity('lookup_feed').output.value",
 						"type": "Expression"
 					},
-					"isSequential": false,
+					"isSequential": true,
 					"activities": [
 						{
-							"name": "Execute Pipeline1",
+							"name": "run_load_for_feed",
 							"type": "ExecutePipeline",
 							"dependsOn": [],
 							"policy": {
@@ -153,13 +49,45 @@
 										"type": "Expression"
 									},
 									"archiveSubfolder": {
-										"value": "@item().archieveSubfolder",
+										"value": "@item().archiveSubfolder",
 										"type": "Expression"
 									}
 								}
 							}
 						}
 					]
+				}
+			},
+			{
+				"name": "lookup_feed",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.00:30:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderStoredProcedureName": "[dbo].[SSP_SelectFileShareFeed]",
+						"storedProcedureParameters": {
+							"scheduleGroup": {
+								"type": "String",
+								"value": "''"
+							}
+						},
+						"queryTimeout": "00:30:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "ds_azure_fileShareJson_staging",
+						"type": "DatasetReference"
+					},
+					"firstRowOnly": false
 				}
 			}
 		],
