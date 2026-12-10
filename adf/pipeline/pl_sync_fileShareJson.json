@@ -491,11 +491,17 @@
 							"type": "Guid"
 						},
 						"errorCode": {
-							"value": "FAIL_CLEAR_LOG",
+							"value": {
+								"value": "@activity('clear_staging').error.errorCode",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"errorMessage": {
-							"value": "Clear staging failed; inspect ADF diagnostics.",
+							"value": {
+								"value": "@activity('clear_staging').error.message",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"failedStep": {
