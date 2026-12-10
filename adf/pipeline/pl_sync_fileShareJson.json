@@ -670,6 +670,67 @@
 					"referenceName": "ls_azure_sql",
 					"type": "LinkedServiceReference"
 				}
+			},
+			{
+				"name": "fail_if_parse",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "If Parse",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:30:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[SSP_DataSyncRun_Fail]",
+					"storedProcedureParameters": {
+						"adfRunId": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "Guid"
+						},
+						"errorCode": {
+							"value": "ParseError",
+							"type": "String"
+						},
+						"errorMessage": {
+							"value": {
+								"value": "@activity('parse_json').error.message",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"failedStep": {
+							"value": "parse_json",
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_azure_sql",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "fail_parse_pipeline",
+				"type": "Fail",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"message": "pl_sync_fileShareJson failed at parse_json.",
+					"errorCode": "SYNC_FAILED"
+				}
 			}
 		],
 		"concurrency": 1,
