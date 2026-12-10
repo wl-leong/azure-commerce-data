@@ -540,14 +540,14 @@
 						},
 						"errorCode": {
 							"value": {
-								"value": "@activity('copy_to_staging').output.error.code",
+								"value": "@activity('copy_to_staging').error.errorCode",
 								"type": "Expression"
 							},
 							"type": "String"
 						},
 						"errorMessage": {
 							"value": {
-								"value": "@activity('copy_to_staging').output.error.message",
+								"value": "@activity('copy_to_staging').error.message",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -594,14 +594,14 @@
 						},
 						"errorCode": {
 							"value": {
-								"value": "@activity('publish_fileJson').output.error.code",
+								"value": "@activity('publish_fileJson').error.code",
 								"type": "Expression"
 							},
 							"type": "String"
 						},
 						"errorMessage": {
 							"value": {
-								"value": "@activity('publish_fileJson').output.error.message",
+								"value": "@activity('publish_fileJson').error.message",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -648,14 +648,14 @@
 						},
 						"errorCode": {
 							"value": {
-								"value": "@activity('archive_file').output.error.code",
+								"value": "@activity('archive_file').error.code",
 								"type": "Expression"
 							},
 							"type": "String"
 						},
 						"errorMessage": {
 							"value": {
-								"value": "@activity('archive_file').output.error.message",
+								"value": "@activity('archive_file').error.message",
 								"type": "Expression"
 							},
 							"type": "String"
