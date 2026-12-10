@@ -1,0 +1,23 @@
+{
+	"name": "ls_onprem_fileshare",
+	"properties": {
+		"annotations": [],
+		"type": "FileServer",
+		"typeProperties": {
+			"host": "\\\\128.168.1.10\\Amazon",
+			"userId": "furinno\\svc_adf_fileshare",
+			"password": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ls_keyvault",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "onprem-fileshare-password"
+			}
+		},
+		"connectVia": {
+			"referenceName": "ir-onprem-prod-shared",
+			"type": "IntegrationRuntimeReference"
+		}
+	}
+}
