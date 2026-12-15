@@ -77,7 +77,10 @@
 						"storedProcedureParameters": {
 							"scheduleGroup": {
 								"type": "String",
-								"value": "''"
+								"value": {
+									"value": "@pipeline().parameters.scheduleGroup",
+									"type": "Expression"
+								}
 							}
 						},
 						"queryTimeout": "00:30:00",
@@ -91,6 +94,11 @@
 				}
 			}
 		],
+		"parameters": {
+			"scheduleGroup": {
+				"type": "string"
+			}
+		},
 		"annotations": []
 	}
 }
