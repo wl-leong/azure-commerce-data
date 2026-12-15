@@ -765,7 +765,10 @@
 				],
 				"userProperties": [],
 				"typeProperties": {
-					"message": "pl_sync_fileShareJson failed at clear_staging.",
+					"message": {
+						"value": "@activity('fail_clear_staging').output.error.message",
+						"type": "Expression"
+					},
 					"errorCode": "SYNC_FAILED"
 				}
 			},
@@ -782,7 +785,10 @@
 				],
 				"userProperties": [],
 				"typeProperties": {
-					"message": "pl_sync_fileShareJson failed at copy_to_staging",
+					"message": {
+						"value": "@activity('fail_copy_to_staging').output.error.message",
+						"type": "Expression"
+					},
 					"errorCode": "SYNC_FAILED"
 				}
 			},
@@ -799,7 +805,10 @@
 				],
 				"userProperties": [],
 				"typeProperties": {
-					"message": "pl_sync_fileShareJson failed at failed at publish.",
+					"message": {
+						"value": "@concat('fail_publish failed for ', pipeline().parameters.folderPath, '/', pipeline().parameters.fileName,\r\n        ' (', pipeline().parameters.parseProcedure, '): ', activity('fail_publish').error.message)",
+						"type": "Expression"
+					},
 					"errorCode": "SYNC_FAILED"
 				}
 			},
@@ -816,7 +825,10 @@
 				],
 				"userProperties": [],
 				"typeProperties": {
-					"message": "pl_sync_fileShareJson failed at archive_file",
+					"message": {
+						"value": "@activity('fail_archive_file').output.error.message",
+						"type": "Expression"
+					},
 					"errorCode": "SYNC_FAILED"
 				}
 			}
