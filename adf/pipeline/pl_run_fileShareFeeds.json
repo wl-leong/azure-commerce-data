@@ -76,7 +76,11 @@
 						"sqlReaderStoredProcedureName": "[dbo].[SSP_SelectFileShareFeed]",
 						"storedProcedureParameters": {
 							"scheduleGroup": {
-								"type": "String"
+								"type": "String",
+								"value": {
+									"value": "@pipeline().parameters.scheduleGroup",
+									"type": "Expression"
+								}
 							}
 						},
 						"queryTimeout": "00:30:00",
