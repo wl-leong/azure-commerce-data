@@ -8,6 +8,9 @@
 				"pipelineReference": {
 					"referenceName": "pl_run_fileShareFeeds",
 					"type": "PipelineReference"
+				},
+				"parameters": {
+					"scheduleGroup": "Every6Hours"
 				}
 			}
 		],
