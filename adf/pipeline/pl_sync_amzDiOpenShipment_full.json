@@ -342,14 +342,14 @@
 						},
 						"errorCode": {
 							"value": {
-								"value": "@activity('copy_amzOpenDiShipment_to_staging').output.error.code",
+								"value": "@activity('copy_amzOpenDiShipment_to_staging').error.code",
 								"type": "Expression"
 							},
 							"type": "String"
 						},
 						"errorMessage": {
 							"value": {
-								"value": "@activity('copy_amzOpenDiShipment_to_staging').output.error.message",
+								"value": "@activity('copy_amzOpenDiShipment_to_staging').error.message",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -449,11 +449,17 @@
 							"type": "Guid"
 						},
 						"errorCode": {
-							"value": "COMPLETE_LOG_FAILED",
+							"value": {
+								"value": "@activity('complete_sync_log').output.error.code",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"errorMessage": {
-							"value": "Complete Sync Log failed",
+							"value": {
+								"value": "@activity('complete_sync_log').output.error.message",
+								"type": "Expression"
+							},
 							"type": "String"
 						},
 						"failedStep": {
