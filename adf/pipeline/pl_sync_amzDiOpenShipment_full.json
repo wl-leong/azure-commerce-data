@@ -175,7 +175,7 @@
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"storedProcedureName": "[dbo].[SSP_PublishAmazonDiOpenShipment]",
+					"storedProcedureName": "[dbo].[SSP_PublishAmazonOpenDiShipment]",
 					"storedProcedureParameters": {
 						"adfRunId": {
 							"value": {
