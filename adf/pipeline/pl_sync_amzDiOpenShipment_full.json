@@ -29,7 +29,7 @@
 					},
 					"sink": {
 						"type": "AzureSqlSink",
-						"preCopyScript": "EXEC SSP_ClearAmazonDiOpenShipment;",
+						"preCopyScript": "EXEC [staging].[SSP_ClearAmazonDiOpenShipment];",
 						"writeBehavior": "insert",
 						"sqlWriterUseTableLock": false,
 						"disableMetricsCollection": false
@@ -175,7 +175,7 @@
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"storedProcedureName": "SSP_PublishAmazonDiOpenShipment",
+					"storedProcedureName": "[dbo].[SSP_PublishAmazonDiOpenShipment]",
 					"storedProcedureParameters": {
 						"adfRunId": {
 							"value": {
@@ -292,14 +292,14 @@
 						},
 						"rowsCopied": {
 							"value": {
-								"value": "@activity('publish_amazonOpenDiShipment').output.rowsCopied",
+								"value": "@activity('copy_amzOpenDiShipment_to_staging').output.rowsCopied",
 								"type": "Expression"
 							},
 							"type": "Int64"
 						},
 						"rowsRead": {
 							"value": {
-								"value": "@activity('publish_amazonOpenDiShipment').output.rowsRead",
+								"value": "@@activity('copy_amzOpenDiShipment_to_staging').output.rowsRead",
 								"type": "Expression"
 							},
 							"type": "Int64"
@@ -355,7 +355,7 @@
 							"type": "String"
 						},
 						"failedStep": {
-							"value": "Copy to staging failed; inspect ADF diagnostics.",
+							"value": "CopyAmazonDiOpenShipmentToStaging failed; inspect ADF diagnostics.",
 							"type": "String"
 						}
 					}
@@ -396,20 +396,20 @@
 						},
 						"errorCode": {
 							"value": {
-								"value": "@activity('publish_amazonOpenDiShipment').output.code",
+								"value": "@activity('publish_amazonOpenDiShipment').error.code",
 								"type": "Expression"
 							},
 							"type": "String"
 						},
 						"errorMessage": {
 							"value": {
-								"value": "@activity('publish_amazonOpenDiShipment').output.message",
+								"value": "@activity('publish_amazonOpenDiShipment').error.message",
 								"type": "Expression"
 							},
 							"type": "String"
 						},
 						"failedStep": {
-							"value": "PublishAmazonDiOpenShipment",
+							"value": "Fail PublishAmazonDiOpenShipment",
 							"type": "String"
 						}
 					}
@@ -450,14 +450,14 @@
 						},
 						"errorCode": {
 							"value": {
-								"value": "@activity('complete_sync_log').output.error.code",
+								"value": "@activity('complete_sync_log').error.code",
 								"type": "Expression"
 							},
 							"type": "String"
 						},
 						"errorMessage": {
 							"value": {
-								"value": "@activity('complete_sync_log').output.error.message",
+								"value": "@activity('complete_sync_log').error.message",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -509,7 +509,7 @@
 				],
 				"userProperties": [],
 				"typeProperties": {
-					"message": "Insert to staging inventory aging failed.",
+					"message": "Insert to staging amazon Open PI Order failed.",
 					"errorCode": "COPY_FAILED"
 				}
 			},
