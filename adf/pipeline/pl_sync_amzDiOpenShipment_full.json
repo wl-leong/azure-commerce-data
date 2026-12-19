@@ -299,7 +299,7 @@
 						},
 						"rowsRead": {
 							"value": {
-								"value": "@@activity('copy_amzOpenDiShipment_to_staging').output.rowsRead",
+								"value": "@activity('copy_amzOpenDiShipment_to_staging').output.rowsRead",
 								"type": "Expression"
 							},
 							"type": "Int64"
