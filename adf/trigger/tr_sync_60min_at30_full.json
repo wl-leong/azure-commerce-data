@@ -2,7 +2,7 @@
 	"name": "tr_sync_60min_at30_full",
 	"properties": {
 		"annotations": [],
-		"runtimeState": "Started",
+		"runtimeState": "Stopped",
 		"pipelines": [
 			{
 				"pipelineReference": {
@@ -19,6 +19,12 @@
 			{
 				"pipelineReference": {
 					"referenceName": "pl_sync_virtualInventory_full",
+					"type": "PipelineReference"
+				}
+			},
+			{
+				"pipelineReference": {
+					"referenceName": "pl_sync_amzDiOpenShipment_full",
 					"type": "PipelineReference"
 				}
 			}
