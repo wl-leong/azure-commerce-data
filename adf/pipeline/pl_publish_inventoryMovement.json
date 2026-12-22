@@ -211,7 +211,7 @@
 							"type": "String"
 						},
 						"failedStep": {
-							"value": "Publich Inventory Movment",
+							"value": "Publich Inventory Movement",
 							"type": "String"
 						}
 					}
@@ -222,7 +222,7 @@
 				}
 			},
 			{
-				"name": "fail_copy_pipeline",
+				"name": "fail_publish_pipeline",
 				"type": "Fail",
 				"dependsOn": [
 					{
@@ -234,7 +234,10 @@
 				],
 				"userProperties": [],
 				"typeProperties": {
-					"message": "publish to inventorymovement failed",
+					"message": {
+						"value": "@concat('Publish inventoryMovement failed: ', activity('publish_inventoryMovement').error.message)",
+						"type": "Expression"
+					},
 					"errorCode": "PUBLISH_FAILED"
 				}
 			},
