@@ -136,17 +136,11 @@
 							"type": "Guid"
 						},
 						"rowsCopied": {
-							"value": {
-								"value": "@activity('publish_inventoryMovement').output.rowsCopied",
-								"type": "Expression"
-							},
+							"value": null,
 							"type": "Int64"
 						},
 						"rowsRead": {
-							"value": {
-								"value": "@activity('publish_inventoryMovement').output.rowsRead",
-								"type": "Expression"
-							},
+							"value": null,
 							"type": "Int64"
 						}
 					}
