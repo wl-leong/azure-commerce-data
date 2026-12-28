@@ -165,7 +165,16 @@
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"storedProcedureName": "[staging].[SSP_ClearFileShareJson]"
+					"storedProcedureName": "[staging].[SSP_ClearFileShareJson]",
+					"storedProcedureParameters": {
+						"entityName": {
+							"value": {
+								"value": "@pipeline().parameters.entityName",
+								"type": "Expression"
+							},
+							"type": "String"
+						}
+					}
 				},
 				"linkedServiceName": {
 					"referenceName": "ls_azure_sql",
