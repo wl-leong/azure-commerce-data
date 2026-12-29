@@ -1,5 +1,5 @@
 {
-	"name": "tr_sync_6hour_fileShareFeeds",
+	"name": "tr_sync_2hour_fileShareFeeds",
 	"properties": {
 		"annotations": [],
 		"runtimeState": "Stopped",
@@ -10,7 +10,7 @@
 					"type": "PipelineReference"
 				},
 				"parameters": {
-					"scheduleGroup": "Every6Hours"
+					"scheduleGroup": "Every2Hours"
 				}
 			}
 		],
@@ -18,7 +18,7 @@
 		"typeProperties": {
 			"recurrence": {
 				"frequency": "Hour",
-				"interval": 6,
+				"interval": 2,
 				"startTime": "2026-12-10T07:15:00",
 				"timeZone": "Singapore Standard Time"
 			}
